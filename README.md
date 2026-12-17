@@ -1,5 +1,5 @@
-# syncopations
-A VSCode plugin that can create, read, and edit Joplin sync data, without using Joplin.
+# Elite Syncopations
+A VSCode plugin that can create, read, and edit Joplin sync data, *without using Joplin*.
 
 Named after a 1902 rag by Scott Joplin (Joplin's namesake).
 
