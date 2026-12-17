@@ -1,9 +1,9 @@
 # Elite Syncopations
 A VSCode plugin that can create, read, and edit Joplin sync data, *without using Joplin*.
 
-Named after a 1902 rag by Scott Joplin (Joplin's namesake).
+Named after a 1902 rag by Scott Joplin (Joplin's namesake), but not affiliated with Scott, Joplin, or Microsoft.
 
-Not affiliated with Joplin or Microsoft.
+Also, check out my lite IDE plugin for Joplin, [JLIDE](https://github.com/AvivYaish/JLIDE).
 
 ![The Elite Syncopations sidebar in light mode](pics/sidebar.png)
 
