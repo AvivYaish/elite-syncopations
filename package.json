@@ -2,7 +2,7 @@
   "name": "elite-syncopations",
   "displayName": "Elite Syncopations (Joplin Sync)",
   "description": "Edit Joplin notes in Visual Studio Code, straight from Joplin's sync folder (password-based sync included). Not affiliated with Joplin or Microsoft.",
-  "version": "1.116.0",
+  "version": "1.0.0",
   "publisher": "AvivYaish",
   "author": {"name": "Aviv Yaish", "url": "https://github.com/AvivYaish/"},
   "license": "MIT",
