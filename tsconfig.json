@@ -1,1 +1,1 @@
-{ "compilerOptions": { "target": "ES2022", "module": "commonjs", "strict": true, "esModuleInterop": true, "skipLibCheck": true, "lib": ["ES2022"], "types": ["node", "vscode"] }, "include": ["src"] }
+{ "compilerOptions": { "target": "ES2022", "module": "commonjs", "strict": true, "noUnusedLocals": true, "esModuleInterop": true, "skipLibCheck": true, "lib": ["ES2022", "ES2024.String"], "types": ["node", "vscode"] }, "include": ["src"] }
