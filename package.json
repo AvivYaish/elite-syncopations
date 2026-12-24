@@ -1,18 +1,20 @@
 {
-  "name": "elite-syncopations",
+  "name": "EliteSyncopations",
   "displayName": "Elite Syncopations (Joplin Sync)",
   "description": "Edit Joplin notes in Visual Studio Code, straight from Joplin's sync folder (password-based sync included). Not affiliated with Joplin or Microsoft.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "AvivYaish",
   "author": {"name": "Aviv Yaish", "url": "https://github.com/AvivYaish/"},
   "license": "MIT",
-  "homepage": "https://github.com/AvivYaish/",
-  "repository": {"type": "git", "url": "https://github.com/AvivYaish/"},
+  "homepage": "https://github.com/AvivYaish/elite-syncopations#readme",
+  "repository": {"type": "git", "url": "https://github.com/AvivYaish/elite-syncopations.git"},
+  "bugs": {"url": "https://github.com/AvivYaish/elite-syncopations/issues"},
   "keywords": ["joplin", "notes", "sync", "markdown", "e2ee"],
   "engines": {"vscode": "^1.90.0"},
   "categories": ["Other"],
+  "icon": "resources/icon.png",
   "main": "./dist/extension.js",
-  "files": ["dist/extension.js", "resources/icon.svg", "LICENSE"],
+  "files": ["dist/extension.js", "resources/icon.svg", "resources/icon.png", "LICENSE"],
   "activationEvents": ["onFileSystem:joplin", "workspaceContains:info.json"],
   "contributes": {
     "configuration": {
@@ -121,7 +123,7 @@
         {"command": "eliteSyncopations.lock", "when": "view == workbench.explorer.fileView && eliteSyncopations.unlocked", "group": "1_joplin@2"},
         {"command": "eliteSyncopations.refresh", "when": "view == workbench.explorer.fileView && eliteSyncopations.unlocked", "group": "1_joplin@3"},
         {"command": "eliteSyncopations.showLog", "when": "view == workbench.explorer.fileView && eliteSyncopations.active", "group": "1_joplin@4"},
-        {"command": "eliteSyncopations.enableNativeSearch", "when": "view == workbench.explorer.fileView && eliteSyncopations.active && !eliteSyncopations.nativeSearch", "group": "1_joplin@5"},
+        {"command": "eliteSyncopations.enableNativeSearch", "when": "view == workbench.explorer.fileView && eliteSyncopations.active && eliteSyncopations.nativeSearchAvailable && !eliteSyncopations.nativeSearch", "group": "1_joplin@5"},
         {"command": "eliteSyncopations.search", "when": "view == workbench.explorer.fileView && eliteSyncopations.unlocked", "group": "1_joplin@6"},
         {"command": "eliteSyncopations.cleanAttachments", "when": "view == workbench.explorer.fileView && eliteSyncopations.unlocked", "group": "2_joplin@1"},
         {"command": "eliteSyncopations.restoreAttachments", "when": "view == workbench.explorer.fileView && eliteSyncopations.unlocked", "group": "2_joplin@2"},
@@ -149,7 +151,7 @@
         {"command": "eliteSyncopations.searchAll", "when": "eliteSyncopations.active"},
         {"command": "eliteSyncopations.clearSearch", "when": "eliteSyncopations.active"},
         {"command": "eliteSyncopations.setUpPasskey", "when": "eliteSyncopations.active"},
-        {"command": "eliteSyncopations.enableNativeSearch", "when": "eliteSyncopations.active && !eliteSyncopations.nativeSearch"},
+        {"command": "eliteSyncopations.enableNativeSearch", "when": "eliteSyncopations.active && eliteSyncopations.nativeSearchAvailable && !eliteSyncopations.nativeSearch"},
         {"command": "eliteSyncopations.deleteCache", "when": "eliteSyncopations.active"},
         {"command": "eliteSyncopations.unlockWithPassword", "when": "eliteSyncopations.active && !eliteSyncopations.unlocked"},
         {"command": "eliteSyncopations.managePasskeys", "when": "eliteSyncopations.active"},
@@ -262,11 +264,11 @@
     "test": "npm run -s typecheck && npm run -s build && npm run -s test:one -- test/test.ts test/bundle.ts && node dist/test.js && node dist/bundle.js",
     "stress": "npm run -s test:one -- test/stress.ts && node --expose-gc --max-old-space-size=6000 dist/stress.js",
     "bench": "npm run -s test:one -- test/bench.ts && node --expose-gc dist/bench.js",
-    "package": "npm test && vsce package --no-dependencies"
+    "package": "npm test && node scripts/package.js"
   },
   "dependencies": {"diff-match-patch": "^1.0.5", "picomatch": "^4.0.7", "rfc4648": "^1.5.4", "sjcl": "1.0.9"},
-  "devDependencies": {"@types/diff-match-patch": "^1.0.36", "@types/node": "^20.19.43", "@types/picomatch": "^4.0.3", "@types/vscode": "^1.90.0", "@vscode/vsce": "^4.1.1", "esbuild": "^0.28.2", "markdown-it": "^15.0.3", "typescript": "^7.0.2"},
   "enabledApiProposals": ["textSearchProvider", "fileSearchProvider"],
+  "devDependencies": {"@types/diff-match-patch": "^1.0.36", "@types/node": "^20.19.43", "@types/picomatch": "^4.0.3", "@types/vscode": "^1.90.0", "@vscode/vsce": "^4.1.1", "esbuild": "^0.28.2", "markdown-it": "^15.0.3", "typescript": "^7.0.2"},
   "capabilities": {
     "untrustedWorkspaces": {"supported": true},
     "virtualWorkspaces": true

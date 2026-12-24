@@ -2563,6 +2563,8 @@ const act = (command: string, args: unknown[] = [], label?: string) => { const c
 const acts = (...commands: string[]) => commands.map(c => act(c));
 const group = (id: string, label: string, icon: string, rows: Row[], more: Partial<Row> = {}, open = true) => row(label, icon, { id, children: () => rows, ...more }, open);
 let nativeSearchOn = false;
+/** Whether this build declares VS Code's proposed search APIs: the GitHub build does, the Marketplace build can't. */
+let nativeSearchAvailable = false;
 
 export class Panel implements vscode.TreeDataProvider<Row> {
 	private changes = new vscode.EventEmitter<void>();
@@ -2607,11 +2609,11 @@ export class Panel implements vscode.TreeDataProvider<Row> {
 	/** Search and Settings first, then most used; rarely used under Tools. */
 	public getChildren(r?: Row): Row[] {
 		if (r) return r.children?.() ?? [];
-		return [this.searchRow(), row('Settings', 'gear', { command: does('workbench.action.openSettings', '@ext:AvivYaish.elite-syncopations') }),
+		return [this.searchRow(), row('Settings', 'gear', { command: does('workbench.action.openSettings', `@ext:${context.extension.id}`) }),
 			group('folders', 'Sync Folders', 'repo', [...[...states.values()].map(s => row(s.name, s.vault ? 'unlock' : 'lock', { s, description: statusLine(s), contextValue: s.vault ? 'vault.open' : 'vault.locked',
 				tooltip: new vscode.MarkdownString(`${details(s)}\n\n${md(s.folder)}`), command: does(`eliteSyncopations.${s.vault ? 'showLog' : 'unlockFolder'}`, s.id) })), ...acts('addSyncFolder', 'createVault', 'managePasskeys', 'showLog')]),
 			...this.currentNote(), group('new', 'New', 'add', acts('newNote', 'newTodo', 'newNotebook')),
-			group('tools', 'Tools', 'tools', acts('importMarkdown', 'exportMarkdown', 'cleanAttachments', 'restoreAttachments', ...(nativeSearchOn ? [] : ['enableNativeSearch'])), { description: 'import, export, attachments' }, false)];
+			group('tools', 'Tools', 'tools', acts('importMarkdown', 'exportMarkdown', 'cleanAttachments', 'restoreAttachments', ...(nativeSearchOn || !nativeSearchAvailable ? [] : ['enableNativeSearch'])), { description: 'import, export, attachments' }, false)];
 	}
 
 	/** The note in the active editor, with its commands. */
@@ -3906,7 +3908,8 @@ export function activate(ctx: vscode.ExtensionContext) {
 function activateNotes() {
 	setContext('active', true);
 	background(ensureWorkspaceSettings());
-	setContext('nativeSearch', nativeSearchOn = registerNativeSearch());
+	setContext('nativeSearchAvailable', nativeSearchAvailable = !!context.extension.packageJSON?.enabledApiProposals?.length);
+	setContext('nativeSearch', nativeSearchOn = nativeSearchAvailable && registerNativeSearch());
 	panel = new Panel();
 	const view = vscode.window.createTreeView('eliteSyncopations.panel', { treeDataProvider: panel, showCollapseAll: true });
 	context.subscriptions.push(view, tagStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 49),
