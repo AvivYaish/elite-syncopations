@@ -1,4 +1,4 @@
-// Elite Syncopations (Joplin Sync): a Joplin sync folder's notes as files and folders of the Explorer, at
+// EliteSyncopations (with Joplin Sync support): a Joplin sync folder's notes as files and folders of the Explorer, at
 // joplin://<sync folder, base32>/<notebook>/<title>.md. Part 1 reads and writes Joplin's format (independently: Joplin's
 // code is AGPL); part 2 shows it in VS Code. Nothing decrypted is written to disk, except by an export.
 import * as vscode from 'vscode';
@@ -1264,7 +1264,7 @@ export async function createEmptyVault(folder: string, password: string) {
 		syncMigrationId: '', ppk: { value: null, updatedTime: never }, appMinVersion: '3.0.0', revisionServiceEnabled: { value: true, updatedTime: never }, revisionServiceTtlDays: { value: 90, updatedTime: never } };
 	for (const d of ['.resource', '.sync']) await fsp.mkdir(path.join(folder, d), { recursive: true });
 	await fsp.writeFile(path.join(folder, '.sync', 'version.txt'), '2'); // as Joplin's own folders: tells very old Joplin versions to upgrade
-	await fsp.writeFile(path.join(folder, '.sync', 'readme.txt'), 'Created by Elite Syncopations (Joplin Sync). The sync format version is in /info.json.');
+	await fsp.writeFile(path.join(folder, '.sync', 'readme.txt'), 'Created by EliteSyncopations (with Joplin Sync support). The sync format version is in /info.json.');
 	await putInfo(folder, info); // last: until then, not a vault
 }
 
@@ -1732,7 +1732,7 @@ export class PasskeyError extends Error {
 
 function page(nonce: string, config: object): string {
 	return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Elite Syncopations (Joplin Sync): passkey</title>
+<html lang="en"><head><meta charset="utf-8"><title>EliteSyncopations (with Joplin Sync support): passkey</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{font:16px/1.5 system-ui,sans-serif;max-width:34em;margin:12vh auto;padding:0 1em;color:#222;background:#fafafa}
@@ -1740,7 +1740,7 @@ body{font:16px/1.5 system-ui,sans-serif;max-width:34em;margin:12vh auto;padding:
 h1{font-size:2em;margin:0}.sub{opacity:.7;margin:.1em 0 2em}h2{font-size:1.25em;margin:0}.key{font-weight:normal;opacity:.6;font-size:.8em}#msg{margin-top:1em}.ok{color:#2a7}.err{color:#d33}
 button{font:inherit;padding:.4em 1.2em;margin-top:1em}.help{margin-top:3em;font-size:.9em;opacity:.8}.help li{margin:.3em 0}
 </style></head><body>
-<h1>Elite Syncopations (Joplin Sync)</h1>
+<h1>EliteSyncopations (with Joplin Sync support)</h1>
 <p class="sub">Visual Studio Code extension · passkey page (on this computer only)</p>
 <h2 id="title"></h2>
 <p id="msg">Starting…</p>
@@ -1792,7 +1792,7 @@ async function unlock(ids) {
 }
 async function register() {
 	const create = withKey => request('create', bin => ({
-		rp: { id: 'localhost', name: 'Elite Syncopations (Joplin Sync)' }, user: { id: bin(rand(16)), name: cfg.account, displayName: cfg.account },
+		rp: { id: 'localhost', name: 'EliteSyncopations (with Joplin Sync support)' }, user: { id: bin(rand(16)), name: cfg.account, displayName: cfg.account },
 		pubKeyCredParams: [-7, -257].map(alg => ({ type: 'public-key', alg })), authenticatorSelection: { userVerification: 'required', residentKey: 'preferred' },
 		excludeCredentials: list(cfg.credentialIds, bin), extensions: { prf: withKey ? prfInput(bin) : {} },
 	}));
@@ -2179,7 +2179,7 @@ function clientId(): string {
 
 /** Editing needs auto-save within 1 s (unless manualSave): VS Code backs up unsaved editors to disk, unencrypted; a note saved into memory first has nothing to back up. */
 function ensureWritable(s: VState, uri = uriIn(s, '/')): Vault {
-	if (!s.vault) throw FsError.Unavailable(`"${s.name}" is locked. Run "Elite Syncopations (Joplin Sync): Unlock".`);
+	if (!s.vault) throw FsError.Unavailable(`"${s.name}" is locked. Run "EliteSyncopations (with Joplin Sync support): Unlock".`);
 	const c = vscode.workspace.getConfiguration(undefined, { uri, languageId: 'markdown' }), mode = c.get<string>('files.autoSave'), delay = c.get<number>('files.autoSaveDelay') ?? 1000;
 	const problem = setting('manualSave') ? undefined : mode !== 'afterDelay' ? `"files.autoSave" is "${mode}"` : delay > 1000 ? `"files.autoSaveDelay" is ${delay} ms` : undefined;
 	if (!problem) return s.vault;
@@ -2549,7 +2549,7 @@ function updateTagStatus() {
 	Object.assign(tagStatus, { text: `$(tag) ${at.v.tagTitles(at.e.noteId).join(', ') || 'No tags'}`, tooltip: 'Tags of this note: click to edit', command: 'eliteSyncopations.editTags' }).show();
 }
 
-// ---------------------------------------------------------------- The Elite Syncopations (Joplin Sync) section: sync folders, search, commands
+// ---------------------------------------------------------------- The EliteSyncopations (with Joplin Sync support) section: sync folders, search, commands
 
 /** A row of the section: what VS Code shows, the rows under it (made when it's opened), and the sync folder it stands for. */
 type Row = vscode.TreeItem & { children?: () => Row[]; s?: VState };
@@ -2760,7 +2760,7 @@ async function setUpNativeSearch() {
 	if (!arr && brace < 0) return fail('argv.json isn\'t a JSON object; add the line by hand.');
 	if (!(await confirm(`Add "${id}" to "enable-proposed-api" so VS Code's Search and Quick Open find notes?`, 'Add It'))) return;
 	if (arr) edit.insert(doc.uri, doc.positionAt(arr.index + arr[0].indexOf('[') + 1), `"${id}"${arr[1].trim() ? ', ' : ''}`);
-	else edit.insert(doc.uri, doc.positionAt(brace + 1), `\n\t// Lets Elite Syncopations (Joplin Sync) feed VS Code's Search view and Quick Open\n\t"enable-proposed-api": ["${id}"],`);
+	else edit.insert(doc.uri, doc.positionAt(brace + 1), `\n\t// Lets EliteSyncopations (with Joplin Sync support) feed VS Code's Search view and Quick Open\n\t"enable-proposed-api": ["${id}"],`);
 	await vscode.workspace.applyEdit(edit);
 	await doc.save();
 	info('Done. Quit VS Code (every window) and start it again.', quit);
@@ -3880,7 +3880,7 @@ const registerCommands = (commands: Record<string, (...args: any[]) => unknown>)
 
 export function activate(ctx: vscode.ExtensionContext) {
 	context = ctx;
-	output = vscode.window.createOutputChannel('Elite Syncopations (Joplin Sync)');
+	output = vscode.window.createOutputChannel('EliteSyncopations (with Joplin Sync support)');
 	ctx.subscriptions.push(output, fileChanges, notesChanged, vscode.workspace.registerFileSystemProvider(SCHEME, joplinFs = new JoplinFs(), { isCaseSensitive: true }),
 		vscode.window.registerFileDecorationProvider(new JoplinDecorations()), ...registerCommands({ openWorkspace, saveWorkspaceAs, createVault, addSyncFolder: () => addSyncFolder() }));
 
@@ -3913,7 +3913,7 @@ function activateNotes() {
 	panel = new Panel();
 	const view = vscode.window.createTreeView('eliteSyncopations.panel', { treeDataProvider: panel, showCollapseAll: true });
 	context.subscriptions.push(view, tagStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 49),
-		statusItem = Object.assign(vscode.window.createStatusBarItem('eliteSyncopations.syncStatus', vscode.StatusBarAlignment.Left, 50), { name: 'Elite Syncopations (Joplin Sync) status', command: 'eliteSyncopations.showLog' }),
+		statusItem = Object.assign(vscode.window.createStatusBarItem('eliteSyncopations.syncStatus', vscode.StatusBarAlignment.Left, 50), { name: 'EliteSyncopations (with Joplin Sync support) status', command: 'eliteSyncopations.showLog' }),
 		vscode.languages.registerDocumentLinkProvider({ scheme: SCHEME }, noteLinks), vscode.workspace.registerTextDocumentContentProvider(VERSION_SCHEME, versionsProvider),
 		vscode.workspace.onDidCloseTextDocument(d => { pageTexts.delete(d.uri.toString()); }), // (kept only while shown)
 		vscode.languages.registerCompletionItemProvider({ scheme: SCHEME }, linkCompletions, '[', '/'),
